@@ -1,432 +1,725 @@
-<div align="center">
+# 🚀 TechHire 2027
 
-# 🚀 TechHire — Backend API
+### Connecting Talent with Opportunity.
 
-**Connecting Talent with Opportunity.**
+**TechHire** adalah platform recruitment berbasis web yang menghubungkan pencari kerja (*Applicant*) dengan perusahaan (*Recruiter*) dalam satu ekosistem.
 
-Platform recruitment berbasis REST API yang menghubungkan **Applicant** (pencari kerja) dengan **Recruiter** (perusahaan).
+Platform ini menyediakan proses rekrutmen terintegrasi, mulai dari pengelolaan profil kandidat, publikasi lowongan, pencocokan keterampilan, pengelolaan lamaran, screening, hingga penjadwalan interview.
 
-![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
-![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=for-the-badge&logo=mariadb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Filament](https://img.shields.io/badge/Filament_v3-FDAE4B?style=for-the-badge&logoColor=black)
-
-</div>
+TechHire dibangun menggunakan Laravel dengan REST API, Filament Admin Panel, dan Docker-based development environment.
 
 ---
 
-## 📑 Daftar Isi
+## 📑 Table of Contents
 
-- [Tentang Project](#-tentang-project)
-- [Tech Stack](#-tech-stack)
-- [Fitur Utama](#-fitur-utama)
+- [Overview](#-overview)
+- [Core Features](#-core-features)
 - [User Roles](#-user-roles)
-- [Instalasi & Menjalankan Project](#-instalasi--menjalankan-project)
-- [Custom Commands](#-custom-commands)
-- [Modul Backend](#-modul-backend)
-- [API Routes](#-api-routes)
-- [Testing](#-testing)
-- [Security](#-security)
+- [Recruitment Workflow](#-recruitment-workflow)
+- [System Architecture](#-system-architecture)
+- [Technology Stack](#-technology-stack)
 - [Project Structure](#-project-structure)
-- [Development Status](#-development-status)
+- [Getting Started](#-getting-started)
+- [Environment Configuration](#-environment-configuration)
+- [Application Access](#-application-access)
+- [API Overview](#-api-overview)
+- [Development Commands](#-development-commands)
+- [Testing](#-testing)
+- [Security](#-security-considerations)
+- [Documentation](#-documentation)
 
 ---
 
-## 📖 Tentang Project
+## 📖 Overview
 
-TechHire menyediakan pengelolaan profil, lowongan pekerjaan, lamaran, pencocokan skill, proses screening, undangan interview, serta notifikasi.
+TechHire bertujuan menyederhanakan proses recruitment melalui satu platform terintegrasi.
 
-Project dikembangkan untuk pembelajaran dan implementasi backend recruitment system berbasis Laravel dengan pendekatan **modular**, **REST API**, dan **containerized environment**.
+Platform ini memiliki tiga fokus utama:
+
+**1. Applicant Platform**
+
+Membantu pencari kerja mengelola profil profesional, menemukan pekerjaan, dan mengikuti proses seleksi.
+
+**2. Recruiter Platform**
+
+Membantu perusahaan mengelola profil perusahaan, mempublikasikan lowongan, menyeleksi kandidat, dan mengatur interview.
+
+**3. Administration Platform**
+
+Menyediakan pengelolaan data master, pengguna, hak akses, dan administrasi sistem melalui Filament Admin Panel.
+
+Seluruh komponen aplikasi berjalan dalam satu ekosistem Laravel.
 
 ---
 
-## 🛠 Tech Stack
+## ✨ Core Features
 
-| Komponen | Teknologi |
-|---|---|
-| Backend | Laravel |
-| Database | MariaDB |
-| Containerization | Docker & Docker Compose |
-| Authentication | Laravel Sanctum |
-| Admin Panel | Filament v3 |
-| API Format | REST API (JSON) |
-| Testing | cURL |
-| Timezone | `Asia/Jakarta` |
+### 👤 Applicant Management
 
----
+Pengelolaan identitas dan informasi profesional pencari kerja.
 
-## ✨ Fitur Utama
+- Applicant registration and authentication.
+- Personal profile management.
+- CV upload and private download.
+- Portfolio management.
+- Skills management.
+- Job catalog and filtering.
+- Job application submission.
+- Application tracking.
+- Interview invitation and response.
+- Notification management.
 
-| Applicant | Recruiter | Sistem |
-|---|---|---|
-| Profile management | Recruiter & company profile | Multi-role auth & authorization |
-| CV upload & download (privat) | CRUD lowongan pekerjaan | Master category & skill |
-| Portfolio management | Publish & withdraw lowongan | Skill matching system |
-| Skill management | Application screening | Notification system |
-| Job catalog & filtering | Interview invitation | Read & unread notification |
-| Job application | — | — |
-| Interview response | — | — |
+### 🏢 Recruiter Management
+
+Pengelolaan perusahaan dan aktivitas recruitment.
+
+- Recruiter profile management.
+- Company profile management.
+- Recruiter verification status.
+- Job vacancy management.
+- Job publishing and withdrawal.
+- Required skills configuration.
+- Applicant listing.
+- Application screening.
+- Candidate status management.
+- Interview scheduling and invitations.
+
+### 🎯 Job Matching System
+
+Sistem pencocokan keterampilan antara kandidat dan kebutuhan pekerjaan.
+
+Fitur matching meliputi:
+
+- Matched skills.
+- Missing skills.
+- Skill match score.
+- Required skills comparison.
+- Matching result snapshot.
+
+Hasil matching disimpan ketika kandidat mengirim lamaran.
+
+Dengan demikian, hasil evaluasi tetap konsisten meskipun profil kandidat berubah.
+
+### 🔔 Notification System
+
+Notifikasi internal untuk aktivitas recruitment.
+
+- New application notification.
+- Application status updates.
+- Interview invitation notification.
+- Interview response notification.
+- Read and unread notifications.
+- Mark notification as read.
+- Mark all notifications as read.
+- Unread notification counter.
+
+### 🛠 Administration Panel
+
+Administrasi sistem menggunakan Filament v3.
+
+Cakupan administrasi meliputi:
+
+- User management.
+- Role and permission management.
+- Job category management.
+- Skills master data.
+- System administration.
+- Activity logging.
 
 ---
 
 ## 👥 User Roles
 
-| Role | Deskripsi |
+| Role | Responsibility |
 |---|---|
-| `APPLICANT` | Pengguna yang mencari dan melamar pekerjaan |
-| `RECRUITER` | Perusahaan atau perekrut yang mengelola lowongan dan pelamar |
-| `ADMIN` | Administrator sistem |
-| `SUPER_ADMIN` | Administrator dengan akses tertinggi |
+| `APPLICANT` | Mencari pekerjaan dan mengirim lamaran. |
+| `RECRUITER` | Mengelola perusahaan dan proses recruitment. |
+| `ADMIN` | Mengelola administrasi platform. |
+| `SUPER_ADMIN` | Memiliki akses administrasi tertinggi. |
+
+Sistem menggunakan role-based authorization untuk membatasi akses berdasarkan peran pengguna.
 
 ---
 
-## ⚙️ Instalasi & Menjalankan Project
+## 🔄 Recruitment Workflow
+
+### Applicant Workflow
+
+1. Applicant melakukan registrasi.
+2. Applicant melengkapi profil profesional.
+3. Applicant mengunggah CV dan portfolio.
+4. Applicant menambahkan keterampilan.
+5. Applicant mencari lowongan pekerjaan.
+6. Applicant melihat detail pekerjaan.
+7. Applicant mengirim lamaran.
+8. Sistem menjalankan skill matching.
+9. Applicant menerima pembaruan status.
+10. Applicant menerima dan merespons undangan interview.
+
+### Recruiter Workflow
+
+1. Recruiter melakukan registrasi.
+2. Recruiter melengkapi profil.
+3. Recruiter mengisi informasi perusahaan.
+4. Recruiter melalui proses verifikasi.
+5. Recruiter membuat lowongan pekerjaan.
+6. Recruiter menentukan keterampilan yang dibutuhkan.
+7. Recruiter mempublikasikan lowongan.
+8. Recruiter menerima lamaran kandidat.
+9. Recruiter melakukan screening.
+10. Recruiter memperbarui status lamaran.
+11. Recruiter mengirim undangan interview.
+
+### Application Lifecycle
+
+| Status | Description |
+|---|---|
+| `PENDING` | Lamaran baru diterima. |
+| `REVIEWED` | Lamaran telah ditinjau. |
+| `SHORTLISTED` | Kandidat masuk daftar pilihan. |
+| `ACCEPTED` | Kandidat diterima. |
+| `REJECTED` | Kandidat ditolak. |
+
+### Job Lifecycle
+
+| Status | Description |
+|---|---|
+| `DRAFT` | Lowongan belum dipublikasikan. |
+| `PUBLISHED` | Lowongan tersedia untuk kandidat. |
+| `WITHDRAWN` | Lowongan ditarik oleh recruiter. |
+
+---
+
+## 🏗 System Architecture
+
+TechHire menggunakan arsitektur aplikasi terintegrasi dengan pemisahan tanggung jawab antara web server, application server, dan database.
+
+### Architecture Overview
+
+```text
+                 CLIENT / BROWSER
+                        |
+                        |
+                 HTTPS / HTTP
+                        |
+                        v
+                 +-------------+
+                 |    NGINX    |
+                 | Reverse Proxy|
+                 +-------------+
+                        |
+                        |
+                        v
+                 +-------------+
+                 |  PHP-FPM    |
+                 |   Laravel   |
+                 +-------------+
+                   /    |    \
+                  /     |     \
+                 v      v      v
+              Web UI   REST   Filament
+                       API     Admin
+                        |
+                        v
+                 +-------------+
+                 |   MARIADB   |
+                 |  Database   |
+                 +-------------+
+
+               Optional Integration
+                        |
+                        v
+                  CLOUDFLARE
+                    TUNNEL
+```
+
+### Application Layer
+
+Laravel menjadi pusat pemrosesan aplikasi.
+
+Komponen utamanya:
+
+- Web application.
+- REST API.
+- Authentication and authorization.
+- Business logic.
+- Application services.
+- Filament Admin Panel.
+- Database integration.
+
+### Web Server Layer
+
+Nginx bertugas sebagai reverse proxy dan web server.
+
+Konfigurasi mendukung:
+
+- HTTP to HTTPS redirection.
+- HTTPS connections.
+- PHP-FPM integration.
+- Laravel public directory.
+- SSL certificate configuration.
+
+### Database Layer
+
+MariaDB menyimpan data aplikasi.
+
+Konfigurasi database mencakup:
+
+- Relational database.
+- Foreign key constraints.
+- Database migrations.
+- Database seeders.
+- UTF-8 MB4 support.
+- Persistent Docker volume.
+
+### Optional Deployment Layer
+
+Cloudflare Tunnel tersedia sebagai konfigurasi tambahan.
+
+Komponen ini dapat digunakan untuk menghubungkan aplikasi dengan hostname publik tanpa mengekspos koneksi lokal secara langsung.
+
+Konfigurasi tunnel membutuhkan kredensial dan hostname milik pengguna.
+
+---
+
+## 🛠 Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend Framework | Laravel 12 |
+| Programming Language | PHP 8.3 |
+| Authentication | Laravel Sanctum 4 |
+| Administration Panel | Filament 3 |
+| Database | MariaDB 10.11 |
+| Web Server | Nginx |
+| Application Server | PHP-FPM |
+| Containerization | Docker |
+| Container Orchestration | Docker Compose |
+| Frontend Build Tool | Vite 6 |
+| CSS Framework | Tailwind CSS 3 |
+| JavaScript Runtime | Node.js / NPM |
+| Dependency Manager | Composer |
+| Automated Testing | Pest 3 |
+| Timezone | Asia/Jakarta |
+| Optional Tunneling | Cloudflare Tunnel |
+
+Frontend assets dikelola dalam aplikasi Laravel melalui Vite dan Tailwind CSS.
+
+Tidak ada folder frontend terpisah pada struktur repository saat ini.
+
+---
+
+## 📁 Project Structure
+
+```text
+techhire-2027/
+│
+├── cloudflared/
+│   └── config.yml
+│
+├── cvkutest/
+│
+├── db/
+│   ├── conf.d/
+│   │   └── my.cnf
+│   └── data/
+│
+├── docs/
+│
+├── nginx/
+│   ├── ssl/
+│   ├── Dockerfile
+│   └── default.conf
+│
+├── php/
+│   ├── Dockerfile
+│   ├── docker-entrypoint.sh
+│   └── local.ini
+│
+├── src/
+│   ├── app/
+│   │   ├── Filament/
+│   │   ├── Http/
+│   │   │   ├── Controllers/
+│   │   │   │   └── Api/
+│   │   │   ├── Middleware/
+│   │   │   └── Requests/
+│   │   ├── Models/
+│   │   └── Services/
+│   │
+│   ├── bootstrap/
+│   ├── config/
+│   ├── database/
+│   │   ├── factories/
+│   │   ├── migrations/
+│   │   └── seeders/
+│   │
+│   ├── public/
+│   ├── resources/
+│   ├── routes/
+│   │   └── api.php
+│   │
+│   ├── storage/
+│   ├── tests/
+│   ├── composer.json
+│   ├── package.json
+│   └── artisan
+│
+├── .gitignore
+├── docker-compose.yml
+├── cv-download.pdf
+└── README.md
+```
+
+### Directory Responsibilities
+
+| Directory | Responsibility |
+|---|---|
+| `cloudflared/` | Cloudflare Tunnel configuration. |
+| `cvkutest/` | CV-related testing resources. |
+| `db/conf.d/` | MariaDB configuration. |
+| `db/data/` | Persistent database data. |
+| `docs/` | Project documentation. |
+| `nginx/` | Nginx configuration and SSL files. |
+| `php/` | PHP-FPM image and initialization scripts. |
+| `src/` | Main Laravel application. |
+| `src/app/` | Application logic and business services. |
+| `src/database/` | Migrations, factories, and seeders. |
+| `src/resources/` | Frontend resources and application views. |
+| `src/routes/` | Application routing. |
+| `src/tests/` | Automated tests. |
+
+---
+
+## ⚙️ Getting Started
 
 ### Requirements
 
-- Docker
-- Docker Compose
+Pastikan perangkat sudah memiliki:
+
 - Git
+- Docker
+- Docker Compose v2
+- Internet connection
 
-### 1. Clone repository
-
-```bash
-git clone <repository-url>
-cd techhire
-```
-
-### 2. Konfigurasi environment
+### 1. Clone Repository
 
 ```bash
-cd src
-cp .env.example .env
+git clone https://github.com/awanawin/techhire-2027.git
+
+cd techhire-2027
 ```
 
-Sesuaikan konfigurasi database di `.env` dengan environment Docker yang digunakan.
+### 2. Configure Local Hostname
 
-### 3. Jalankan container
-
-Dari root project:
-
-```bash
-dcu
-```
-
-### 4. Generate application key
-
-```bash
-dca key:generate
-```
-
-### 5. Migrasi database
-
-```bash
-dca migrate
-```
-
-### 6. Seed database
-
-```bash
-dca db:seed
-```
-
-### 7. Clear cache (jika diperlukan)
-
-```bash
-dca optimize:clear
-```
-
-> [!NOTE]
-> `dcu` dan `dca` adalah custom command (alias). Lihat [Custom Commands](#-custom-commands) untuk detail dan padanan perintah Docker Compose biasa.
-
----
-
-## ⌨️ Custom Commands
-
-Project memakai beberapa custom command untuk mempercepat development.
-
-| Command | Fungsi |
-|---|---|
-| `dcu` | Menjalankan Docker Compose (`up`) |
-| `dcd` | Menghentikan container Docker Compose (`down`) |
-| `dca` | Menjalankan perintah Artisan di container PHP |
-| `Dcm` | Membuat scaffold model, migration, seeder, controller, dan Filament resource |
-
-Contoh penggunaan:
-
-```bash
-dca migrate
-dca route:list --path=api
-dca optimize:clear
-dca make:middleware RoleMiddleware
-```
-
-> [!TIP]
-> Belum punya alias ini? Pakai perintah Docker Compose biasa. Ganti `<php-service>` dengan nama service PHP di `docker-compose.yml`.
->
-> ```bash
-> docker compose up -d                                  # = dcu
-> docker compose down                                   # = dcd
-> docker compose exec <php-service> php artisan migrate # = dca migrate
-> ```
-
----
-
-## 🧩 Modul Backend
-
-<details>
-<summary><b>1. Database & Migration</b></summary>
-
-Mengelola struktur database dan relasi antar tabel menggunakan Laravel Migration.
-
-- Pembuatan struktur tabel
-- Foreign key dan relational database
-- Migration management
-- Database seeding
-- Data integrity
-
-</details>
-
-<details>
-<summary><b>2. Authentication & Authorization</b></summary>
-
-Autentikasi berbasis token menggunakan Laravel Sanctum.
-
-- Register, login, logout
-- Get authenticated user
-- Token authentication
-- Role-based access control
-- Middleware role
-- Proteksi endpoint
-
-</details>
-
-<details>
-<summary><b>3. Applicant Management</b></summary>
-
-Mengelola data pencari kerja.
-
-- Profile applicant & update informasi personal
-- CV management (upload & download)
-- Portfolio
-- Applicant skills
-
-</details>
-
-<details>
-<summary><b>4. Master Data</b></summary>
-
-Data referensi yang digunakan dalam sistem.
-
-**Category**
-- Daftar kategori pekerjaan
-- Pengelolaan kategori aktif/nonaktif
-
-**Skill**
-- Daftar skill
-- Pengelolaan skill aktif/nonaktif
-- Relasi skill dengan applicant dan lowongan
-
-</details>
-
-<details>
-<summary><b>5. Recruiter Management</b></summary>
-
-Mengelola data recruiter dan perusahaan.
-
-- Recruiter profile
-- Verification status
-- Company profile & informasi perusahaan
-- Validasi recruiter sebelum publikasi lowongan
-
-</details>
-
-<details>
-<summary><b>6. Job Management</b></summary>
-
-Recruiter mengelola lowongan pekerjaan miliknya.
-
-- Create, update, publish, withdraw job
-- Pengelolaan required skills
-- Validasi: status recruiter, company profile, deadline, kategori, salary range
-
-**Status lowongan**
-
-| Status | Deskripsi |
-|---|---|
-| `DRAFT` | Lowongan sedang dibuat, belum dipublikasikan |
-| `PUBLISHED` | Lowongan tersedia untuk applicant |
-| `WITHDRAWN` | Lowongan ditarik oleh recruiter |
-
-</details>
-
-<details>
-<summary><b>7. Job Catalog</b></summary>
-
-Applicant mencari dan melihat lowongan yang tersedia.
-
-- Daftar & detail lowongan published
-- Search berdasarkan keyword
-- Filter: kategori, lokasi, tipe pekerjaan, tingkat pengalaman
-- Sorting lowongan
-
-> Applicant hanya dapat mengakses lowongan yang memenuhi status publikasi dan ketentuan deadline.
-
-</details>
-
-<details>
-<summary><b>8. Application & Skill Matching</b></summary>
-
-Mengelola proses applicant melamar pekerjaan.
-
-- Submit application dengan cover letter & portfolio URL
-- Validasi duplikasi lamaran
-- Skill matching: matched skills, missing skills, match score
-- Snapshot hasil matching saat lamaran dikirim
-
-**Cara kerja matching**
-
-Sistem membandingkan skill applicant dengan required skills lowongan:
-
-| Output | Arti |
-|---|---|
-| **Matched Skills** | Skill yang dimiliki applicant dan dibutuhkan pekerjaan |
-| **Missing Skills** | Skill yang dibutuhkan tetapi belum dimiliki applicant |
-| **Match Score** | Persentase kesesuaian skill |
-
-> Hasil matching disimpan pada lamaran, sehingga **tidak berubah** meskipun applicant memperbarui skill profilnya di kemudian hari.
-
-</details>
-
-<details>
-<summary><b>9. Screening & Interview</b></summary>
-
-Recruiter melakukan seleksi applicant dan mengelola undangan interview.
-
-**Application status**
-
-| Status | Deskripsi |
-|---|---|
-| `PENDING` | Lamaran baru masuk |
-| `REVIEWED` | Lamaran sudah ditinjau |
-| `SHORTLISTED` | Applicant masuk kandidat pilihan |
-| `ACCEPTED` | Applicant diterima |
-| `REJECTED` | Applicant ditolak |
-
-> Transisi status divalidasi backend agar tidak terjadi perubahan status yang tidak sesuai alur.
-
-**Interview management**
-- Membuat undangan interview, menentukan jadwal, menambahkan catatan
-- Applicant melihat, mengonfirmasi, atau menolak undangan
-
-| Interview Status | Deskripsi |
-|---|---|
-| `SENT` | Undangan dikirim |
-| `CONFIRMED` | Applicant mengonfirmasi |
-| `DECLINED` | Applicant menolak |
-
-</details>
-
-<details>
-<summary><b>10. Notification System</b></summary>
-
-Notifikasi internal mengenai aktivitas recruitment.
-
-**Event notifikasi**
-
-| Event | Penerima |
-|---|---|
-| Applicant mengirim lamaran | Recruiter |
-| Status lamaran diperbarui | Applicant |
-| Undangan interview dibuat | Applicant |
-| Respons interview diberikan | Recruiter |
-
-**Fitur**
-- Daftar & detail notifikasi
-- Filter notifikasi belum dibaca
-- Mark as read & mark all as read
-- Unread notification counter
-- Referensi notifikasi ke application atau interview
-
-</details>
-
----
-
-## 🔌 API Routes
-
-**Base URL (development):**
+Aplikasi menggunakan hostname lokal:
 
 ```text
-https://localhost/api
+techhire.test
 ```
 
-> [!IMPORTANT]
-> Development memakai sertifikat HTTPS lokal, jadi pengujian cURL memakai flag `-k` atau `-sk`.
+Tambahkan konfigurasi berikut pada hosts file:
+
+```text
+127.0.0.1 techhire.test
+```
+
+Lokasi hosts file:
+
+**Windows**
+
+```text
+C:\Windows\System32\drivers\etc\hosts
+```
+
+**Linux**
+
+```text
+/etc/hosts
+```
+
+### 3. Configure SSL
+
+Nginx membutuhkan sertifikat berikut:
+
+```text
+nginx/ssl/
+├── techhire.test.crt
+└── techhire.test.key
+```
+
+Gunakan sertifikat lokal untuk development.
+
+Jangan gunakan private key development pada production.
+
+### 4. Build and Start Containers
+
+Jalankan dari root repository:
+
+```bash
+docker compose up -d --build
+```
+
+Perintah ini menjalankan tiga service utama:
+
+- PHP-FPM
+- Nginx
+- MariaDB
+
+### 5. Check Container Status
+
+```bash
+docker compose ps
+```
+
+Periksa log jika terdapat masalah:
+
+```bash
+docker compose logs -f
+```
+
+### 6. Initialize Application
+
+Container PHP memiliki entrypoint otomatis.
+
+Proses bootstrap mencakup:
+
+- Laravel project initialization jika direktori aplikasi kosong.
+- Composer dependency installation.
+- Application key initialization.
+- Database connection check.
+- Database migrations.
+- Project initialization command.
+- Storage symbolic link creation.
+
+Tunggu proses initialization selesai sebelum mengakses aplikasi.
+
+### 7. Run Database Seeders
+
+Jika membutuhkan data contoh:
+
+```bash
+docker compose exec php php artisan db:seed
+```
+
+Pastikan seeder tersedia dan sesuai kebutuhan.
+
+---
+
+## 🔧 Environment Configuration
+
+Konfigurasi aplikasi menggunakan environment variables Laravel.
+
+Beberapa variabel utama:
+
+| Variable | Description |
+|---|---|
+| `APP_NAME` | Nama aplikasi. |
+| `APP_ENV` | Application environment. |
+| `APP_KEY` | Application encryption key. |
+| `APP_DEBUG` | Debug mode. |
+| `APP_URL` | Application base URL. |
+| `APP_TIMEZONE` | Application timezone. |
+| `DB_CONNECTION` | Database driver. |
+| `DB_HOST` | Database hostname. |
+| `DB_PORT` | Database port. |
+| `DB_DATABASE` | Database name. |
+| `DB_USERNAME` | Database username. |
+| `DB_PASSWORD` | Database password. |
+
+Database menggunakan hostname service Docker:
+
+```env
+DB_CONNECTION=mariadb
+DB_HOST=db
+DB_PORT=3306
+```
+
+Jangan menggunakan `localhost` sebagai database hostname dari dalam container PHP.
+
+> **Important:** Entry point PHP saat ini menulis ulang `src/.env` ketika container dijalankan. Perbaiki perilaku tersebut sebelum mengandalkan perubahan konfigurasi manual.
+
+---
+
+## 🌐 Application Access
+
+Setelah seluruh container berjalan:
+
+| Service | URL |
+|---|---|
+| Web Application | https://techhire.test |
+| REST API | https://techhire.test/api |
+| HTTP | http://techhire.test |
+| Database | localhost:13306 |
+
+HTTP akan diarahkan ke HTTPS oleh Nginx.
+
+Browser mungkin menampilkan peringatan jika sertifikat lokal belum dipercaya.
+
+---
+
+## 🔌 API Overview
+
+TechHire menyediakan REST API untuk integrasi dan komunikasi antarkomponen aplikasi.
+
+**Development Base URL**
+
+```text
+https://techhire.test/api
+```
 
 ### Authentication
 
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/register` | Registrasi pengguna |
-| `POST` | `/login` | Login |
-| `POST` | `/logout` | Logout |
-| `GET` | `/user` | Informasi user login |
-
-### Notifications
-
-| Method | Endpoint | Deskripsi |
-|---|---|---|
-| `GET` | `/notifications` | Daftar notifikasi |
-| `GET` | `/notifications/{id}` | Detail notifikasi |
-| `PATCH` | `/notifications/{id}/read` | Tandai notifikasi dibaca |
-| `PATCH` | `/notifications/read-all` | Tandai semua notifikasi dibaca |
+| POST | `/register` | User registration |
+| POST | `/login` | User login |
+| POST | `/logout` | User logout |
+| GET | `/user` | Authenticated user |
 
 ### Applicant
 
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` `PUT` | `/applicant/profile` | Profil applicant |
-| `GET` `POST` | `/applicant/cv` | CV management |
-| `GET` | `/applicant/cv/download` | Download CV |
-| `GET` `POST` `DELETE` | `/applicant/portfolio` | Portfolio management |
-| `GET` `POST` `DELETE` | `/applicant/skills` | Applicant skills |
-| `GET` | `/applicant/interviews` | Daftar undangan interview |
-| `PATCH` | `/applicant/interviews/{id}/respond` | Respons interview |
+| GET, PUT | `/applicant/profile` | Applicant profile |
+| GET, POST | `/applicant/cv` | CV management |
+| GET | `/applicant/cv/download` | CV download |
+| GET, POST, DELETE | `/applicant/portfolio` | Portfolio management |
+| GET, POST, DELETE | `/applicant/skills` | Skills management |
+| GET | `/applicant/interviews` | Interview listing |
+| PATCH | `/applicant/interviews/{id}/respond` | Interview response |
 
 ### Job Catalog
 
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/jobs` | Daftar lowongan |
-| `GET` | `/jobs/{id}` | Detail lowongan |
-| `POST` | `/jobs/{id}/applications` | Melamar pekerjaan |
+| GET | `/jobs` | Job listing |
+| GET | `/jobs/{id}` | Job details |
+| POST | `/jobs/{id}/applications` | Submit application |
 
 ### Recruiter
 
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/recruiter/profile` | Profil recruiter |
-| `GET` `POST` | `/recruiter/company` | Company profile |
-| `GET` `POST` | `/recruiter/jobs` | Daftar & tambah lowongan |
-| `GET` `PUT` | `/recruiter/jobs/{id}` | Detail & update lowongan |
-| `PATCH` | `/recruiter/jobs/{id}/publish` | Publish lowongan |
-| `PATCH` | `/recruiter/jobs/{id}/withdraw` | Withdraw lowongan |
-| `GET` | `/recruiter/jobs/{id}/applications` | Daftar pelamar |
-| `PATCH` | `/recruiter/applications/{id}/status` | Update status lamaran |
-| `POST` | `/recruiter/applications/{id}/interviews` | Membuat undangan interview |
+| GET | `/recruiter/profile` | Recruiter profile |
+| GET, POST | `/recruiter/company` | Company management |
+| GET, POST | `/recruiter/jobs` | Job listing and creation |
+| GET, PUT | `/recruiter/jobs/{id}` | Job details and update |
+| PATCH | `/recruiter/jobs/{id}/publish` | Publish job |
+| PATCH | `/recruiter/jobs/{id}/withdraw` | Withdraw job |
+| GET | `/recruiter/jobs/{id}/applications` | Applicant listing |
+| PATCH | `/recruiter/applications/{id}/status` | Update application |
+| POST | `/recruiter/applications/{id}/interviews` | Create interview |
 
-> Endpoint di atas adalah ringkasan per modul. Detail request, response, dan middleware ada di `routes/api.php`.
+### Notifications
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/notifications` | Notification listing |
+| GET | `/notifications/{id}` | Notification details |
+| PATCH | `/notifications/{id}/read` | Mark as read |
+| PATCH | `/notifications/read-all` | Mark all as read |
+
+Daftar tersebut merupakan ringkasan endpoint utama.
+
+Gunakan perintah berikut untuk melihat seluruh route:
+
+```bash
+docker compose exec php php artisan route:list --path=api
+```
+
+---
+
+## ⌨️ Development Commands
+
+Jalankan perintah Laravel melalui container PHP.
+
+### Laravel Artisan
+
+```bash
+docker compose exec php php artisan
+```
+
+### Database Migration
+
+```bash
+docker compose exec php php artisan migrate
+```
+
+### Fresh Migration and Seeding
+
+```bash
+docker compose exec php php artisan migrate:fresh --seed
+```
+
+**Warning:** Perintah tersebut menghapus tabel dan data database sebelum migrasi ulang.
+
+### Clear Application Cache
+
+```bash
+docker compose exec php php artisan optimize:clear
+```
+
+### Generate Application Key
+
+```bash
+docker compose exec php php artisan key:generate
+```
+
+### Install Frontend Dependencies
+
+```bash
+docker compose exec php npm install
+```
+
+### Build Frontend Assets
+
+```bash
+docker compose exec php npm run build
+```
+
+### Stop Containers
+
+```bash
+docker compose down
+```
+
+### Restart Containers
+
+```bash
+docker compose restart
+```
+
+### View Logs
+
+```bash
+docker compose logs -f php nginx db
+```
 
 ---
 
 ## 🧪 Testing
 
-Pengujian backend dilakukan dengan HTTP request melalui cURL.
+TechHire menggunakan Pest sebagai testing framework.
 
-**Login**
+### Run Application Tests
 
 ```bash
-curl -sk -X POST https://localhost/api/login \
+docker compose exec php php artisan test
+```
+
+### Run Pest Directly
+
+```bash
+docker compose exec php ./vendor/bin/pest
+```
+
+### Test API Manually
+
+Contoh login:
+
+```bash
+curl -sk -X POST https://techhire.test/api/login \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -435,127 +728,123 @@ curl -sk -X POST https://localhost/api/login \
   }'
 ```
 
-**Request dengan token**
+Contoh authenticated request:
 
 ```bash
-curl -sk https://localhost/api/jobs \
+curl -sk https://techhire.test/api/jobs \
   -H "Accept: application/json" \
-  -H "Authorization: Bearer TOKEN"
+  -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-### Testing Coverage
+Flag `-k` digunakan untuk melewati verifikasi sertifikat TLS lokal.
 
-<table>
-<tr>
-<td valign="top">
-
-**Auth & Applicant**
-- [x] Authentication & login
-- [x] Role authorization
-- [x] Applicant profile
-- [x] CV upload & download
-- [x] Portfolio
-- [x] Applicant skills
-
-</td>
-<td valign="top">
-
-**Master & Recruiter**
-- [x] Master category
-- [x] Master skills
-- [x] Recruiter profile
-- [x] Company profile
-- [x] Job CRUD
-- [x] Publish & withdraw job
-
-</td>
-<td valign="top">
-
-**Application & Interview**
-- [x] Job catalog
-- [x] Job filtering
-- [x] Application submission
-- [x] Skill matching
-- [x] Match snapshot
-- [x] Screening status
-- [x] Interview invitation
-- [x] Interview response
-
-</td>
-<td valign="top">
-
-**Notification**
-- [x] Notification creation
-- [x] Notification listing
-- [x] Unread filtering
-- [x] Mark as read
-- [x] Mark all as read
-
-</td>
-</tr>
-</table>
+Jangan gunakan flag tersebut untuk koneksi production.
 
 ---
 
-## 🔒 Security
+## 🔒 Security Considerations
 
-- Token-based authentication menggunakan Sanctum
-- Role-based authorization
-- Endpoint protection
-- Ownership validation
-- Validasi request
-- Private CV storage
-- Pembatasan akses data berdasarkan user
-- Validasi perubahan status application dan interview
-- Database transaction pada proses kritis
+TechHire menerapkan beberapa mekanisme keamanan:
+
+- Laravel Sanctum authentication.
+- Role-based authorization.
+- Protected API endpoints.
+- Request validation.
+- Resource ownership validation.
+- Private CV storage.
+- Database transactions.
+- Application status transition validation.
+- Interview response validation.
+
+### Security Guidelines
+
+- Jangan commit file `.env`.
+- Jangan commit database credentials.
+- Jangan commit private SSL keys.
+- Jangan mempublikasikan Cloudflare credentials.
+- Gunakan password database yang kuat.
+- Gunakan application key yang unik.
+- Nonaktifkan debug mode pada production.
+- Batasi akses file CV berdasarkan kepemilikan.
+- Gunakan HTTPS untuk seluruh koneksi production.
+
+**Deployment Warning:** Konfigurasi Docker saat ini masih menggunakan credential development yang tertanam dalam konfigurasi. Ganti seluruh credential dan pindahkan secret ke environment yang aman sebelum deployment publik.
 
 ---
 
-## 📁 Project Structure
+## 📚 Documentation
+
+Dokumentasi tambahan tersedia pada direktori:
 
 ```text
-techhire/
-├── docker-compose.yml
-└── src/
-    ├── app/
-    │   ├── Filament/
-    │   ├── Http/
-    │   │   ├── Controllers/
-    │   │   │   └── Api/
-    │   │   ├── Middleware/
-    │   │   └── Requests/
-    │   ├── Models/
-    │   └── Services/
-    ├── database/
-    │   ├── migrations/
-    │   └── seeders/
-    ├── routes/
-    │   └── api.php
-    ├── storage/
-    └── README.md
+docs/
+```
+
+Konfigurasi infrastruktur tersedia pada:
+
+```text
+docker-compose.yml
+php/
+nginx/
+db/conf.d/
+cloudflared/
+```
+
+Dokumentasi API dan implementasi fitur dapat ditelusuri melalui:
+
+```text
+src/routes/
+src/app/
+src/database/
+src/tests/
 ```
 
 ---
 
-## 📊 Development Status
+## 🎯 Project Scope
 
-| Stage | Module | Status |
-|:---:|---|:---:|
-| 1 | Database & Migration | ✅ Completed |
-| 2 | Authentication & Authorization | ✅ Completed |
-| 3 | Applicant Management | ✅ Completed |
-| 4 | Master Data | ✅ Completed |
-| 5 | Recruiter Management | ✅ Completed |
-| 6 | Job Catalog | ✅ Completed |
-| 7 | Application & Skill Matching | ✅ Completed |
-| 8 | Screening & Interview | ✅ Completed |
-| 9 | Notification System | ✅ Completed |
-| 10 | Testing & Security Audit | 🔄 Next Phase |
+TechHire dikembangkan sebagai platform recruitment terintegrasi.
+
+Cakupan pengembangan mencakup:
+
+- Applicant management.
+- Recruiter management.
+- Company management.
+- Job management.
+- Job discovery.
+- Application management.
+- Skill matching.
+- Candidate screening.
+- Interview management.
+- Notification system.
+- Administration panel.
+- REST API.
+- Containerized infrastructure.
+
+---
+
+## 📌 Development Notes
+
+Project ini menggunakan pendekatan modular dalam Laravel.
+
+Setiap modul memiliki tanggung jawab masing-masing.
+
+Infrastruktur menggunakan Docker Compose untuk menyederhanakan development environment.
+
+Konfigurasi Nginx, PHP-FPM, dan MariaDB dipisahkan berdasarkan service.
+
+Cloudflare Tunnel tersedia sebagai opsi integrasi deployment.
+
+Status implementasi dan fitur terbaru mengikuti kode pada branch aktif.
 
 ---
 
 <div align="center">
 
-**TechHire — Connecting Talent with Opportunity.**
+### TechHire 2027
+
+**Connecting Talent with Opportunity.**
+
+*One platform. Better recruitment. Better opportunities.*
 
 </div>
