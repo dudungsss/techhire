@@ -55,6 +55,7 @@ if [ "${APP_ENV:-production}" = "production" ]; then
   echo "Warming Laravel and Filament caches..."
   php artisan optimize
   php artisan filament:optimize
+  chown -R www-data:www-data "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
 fi
 
 # Start cron for Laravel scheduler if installed

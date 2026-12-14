@@ -50,9 +50,11 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 COPY src/ ./
 COPY --from=assets-builder /app/public/build ./public/build
 
-# Regenerate optimized autoloader without dev dependencies
+# Regenerate optimized autoloader without dev dependencies and ensure storage symlink
 RUN composer dump-autoload --optimize --no-dev --no-scripts \
     && mkdir -p storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && rm -rf public/storage \
+    && ln -s /var/www/html/storage/app/public public/storage \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 

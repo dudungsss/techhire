@@ -1,7 +1,7 @@
 # Backup dan Restore Production
 
 Data persisten TechHire tersimpan pada dua Docker volume:
-- `db_data` — database MariaDB (`techhire`)
+- `techhire-prod_db_data` (external volume) — database MariaDB (`techhire`)
 - `storage_data` — direktori `/var/www/html/storage` (termasuk CV & berkas lamaran di `storage/app/private`)
 
 ## Backup Database

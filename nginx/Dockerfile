@@ -17,3 +17,8 @@ RUN apk add --no-cache tzdata
 
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=assets-builder /app/public /var/www/html/public
+
+# Symlink public/storage -> shared storage_data volume mount (/var/www/html/storage/app/public)
+RUN mkdir -p /var/www/html/storage/app/public \
+    && rm -rf /var/www/html/public/storage \
+    && ln -s /var/www/html/storage/app/public /var/www/html/public/storage

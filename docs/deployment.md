@@ -8,6 +8,8 @@
 
 ## Deploy Awal
 
+Pastikan volume database existing `techhire-prod_db_data` sudah tersedia pada VPS (`docker volume ls | grep techhire-prod_db_data`), atau buat baru hanya untuk instalasi awal yang benar-benar kosong (`docker volume create techhire-prod_db_data`).
+
 ```bash
 cd /home/azureuser/projects/techhire
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build

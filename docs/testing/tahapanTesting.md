@@ -16,6 +16,7 @@ php artisan test
 
 Cakupan test otomatis:
 - `src/tests/Feature/RecruitmentWorkflowTest.php` — alur portal web, CV snapshot, skill matching, screening, dan otorisasi.
+- `src/tests/Feature/ProjectInitProtectionTest.php` — verifikasi `project:init` ditolak pada `APP_ENV=production`.
 - `src/tests/Unit/MatchingTest.php` — kalkulasi skor kecocokan keahlian (`SkillMatchingService`).
 - `src/tests/Unit/RouteOutputTest.php` — verifikasi output route.
 

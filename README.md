@@ -80,7 +80,6 @@ techhire/
 │   ├── backup-restore.md       # Prosedur backup & restore aman
 │   ├── deployment.md           # Panduan deploy & rollback
 │   ├── operations.md           # Operasional harian & Artisan
-│   ├── module/                 # Spesifikasi modul BE & FE
 │   └── testing/                # Dokumentasi tahapan testing
 ├── nginx/
 │   ├── Dockerfile              # Build Nginx + Vite production assets
@@ -133,6 +132,18 @@ Isi `.env.production` dengan credential production yang kuat:
 ---
 
 ## 7. Build dan Menjalankan Docker Compose Production
+
+`docker-compose.prod.yml` menggunakan external volume `techhire-prod_db_data` agar database production yang sudah ada pada VPS tidak tertimpa atau terganti volume baru secara tidak sengaja.
+
+Verifikasi terlebih dahulu volume database pada VPS:
+
+```bash
+docker volume ls | grep techhire-prod_db_data
+```
+
+> **Catatan instalasi baru (jika belum ada database sama sekali):** buat volume terlebih dahulu dengan `docker volume create techhire-prod_db_data`. Jangan pernah menghapus volume yang sudah berisi data production.
+
+Build dan jalankan container:
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
