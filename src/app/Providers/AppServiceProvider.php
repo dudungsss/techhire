@@ -17,6 +17,7 @@ use Filament\Support\Enums\VerticalAlignment;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
@@ -36,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         RateLimiter::for('login', fn ($request) => [
             Limit::perMinute(5)->by(strtolower((string) $request->input('email')) . '|' . $request->ip()),
             Limit::perMinute(30)->by($request->ip()),

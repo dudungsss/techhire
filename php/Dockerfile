@@ -1,62 +1,73 @@
+# Stage 1: Build frontend Vite assets reproducibly from lockfile
+FROM node:22-alpine AS assets-builder
+WORKDIR /app
+COPY src/package.json src/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY src/vite.config.js src/tailwind.config.js src/postcss.config.js ./
+COPY src/resources ./resources
+COPY src/public ./public
+RUN npm run build
+
+# Stage 2: Production PHP-FPM image
 FROM php:8.3-fpm
 
-# Set Environment Variables
-ENV PS1="\u@\h:\w\\$ "
 ENV TZ="Asia/Jakarta"
-ENV COMPOSER_MEMORY_LIMIT='-1'
+ENV COMPOSER_ALLOW_SUPERUSER=1
 
-# Install dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libmemcached-dev iputils-ping telnet netcat-openbsd \
-    libmcrypt-dev libreadline-dev libgmp-dev libzip-dev \
-    libpq-dev libjpeg-dev libpng-dev libfreetype6-dev \
-    libssl-dev openssh-server libmagickwand-dev git cron \
-    nano libxml2-dev nodejs npm && \
-    rm -rf /var/lib/apt/lists/*
+    curl \
+    unzip \
+    cron \
+    netcat-openbsd \
+    libicu-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev \
+    libwebp-dev \
+    libonig-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" \
+        pdo_mysql \
+        exif \
+        pcntl \
+        intl \
+        zip \
+        bcmath \
+        gd \
+        opcache \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install PHP extensions
-RUN docker-php-ext-install soap exif pcntl intl gmp zip pdo_mysql pdo_pgsql bcmath gd && \
-    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp && \
-    docker-php-ext-install gd
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Install PECL extensions
-RUN pecl install redis mongodb-1.16.0 imagick xdebug memcached && \
-    docker-php-ext-enable redis mongodb imagick xdebug memcached
-
-# Install Composer
-RUN curl -s https://getcomposer.org/installer | php && \
-    mv composer.phar /usr/local/bin/composer
-
-# Laravel Scheduler (Cron job)
-RUN echo "* * * * * root /usr/local/bin/php /var/www/html/artisan schedule:run >> /dev/null 2>&1" > /etc/cron.d/laravel-scheduler && \
-    chmod 0644 /etc/cron.d/laravel-scheduler
-
-# Set working directory
 WORKDIR /var/www/html
 
-# Copy custom PHP configuration
-ADD ./local.ini /usr/local/etc/php/conf.d
+# Install production PHP dependencies first for better layer caching
+COPY src/composer.json src/composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
 
-# Aliases for common Laravel commands
-RUN echo '#!/bin/bash\n/usr/local/bin/php /var/www/html/artisan "$@"' > /usr/bin/art && \
-    chmod +x /usr/bin/art && \
-    echo '#!/bin/bash\n/usr/local/bin/php /var/www/html/artisan migrate "$@"' > /usr/bin/migrate && \
-    chmod +x /usr/bin/migrate && \
-    echo '#!/bin/bash\n/usr/local/bin/php /var/www/html/artisan migrate:fresh --seed' > /usr/bin/fresh && \
-    chmod +x /usr/bin/fresh && \
-    echo '#!/bin/bash\n/usr/local/bin/php /var/www/html/artisan config:clear\n/var/www/html/vendor/bin/phpunit -d memory_limit=2G --stop-on-error --stop-on-failure --testdox-text=tests/report.txt "$@"' > /usr/bin/t && \
-    chmod +x /usr/bin/t && \
-    echo '#!/bin/bash\n/usr/local/bin/php /var/www/html/artisan config:clear\n/usr/local/bin/php /var/www/html/artisan dusk -d memory_limit=2G --stop-on-error --stop-on-failure --testdox-text=tests/report-dusk.txt "$@"' > /usr/bin/d && \
-    chmod +x /usr/bin/d
+# Copy application source and compiled Vite assets
+COPY src/ ./
+COPY --from=assets-builder /app/public/build ./public/build
 
-# Copy entrypoint script
-COPY ./docker-entrypoint.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh && \
-    ln -s /usr/local/bin/docker-entrypoint.sh /
+# Regenerate optimized autoloader without dev dependencies
+RUN composer dump-autoload --optimize --no-dev --no-scripts \
+    && mkdir -p storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-# Set entrypoint and expose port
+# Laravel Scheduler (Cron)
+RUN echo "* * * * * www-data /usr/local/bin/php /var/www/html/artisan schedule:run >> /dev/null 2>&1" > /etc/cron.d/laravel-scheduler \
+    && chmod 0644 /etc/cron.d/laravel-scheduler
+
+# PHP & PHP-FPM production configuration
+COPY php/local.ini /usr/local/etc/php/conf.d/local.ini
+COPY php/www.conf /usr/local/etc/php-fpm.d/www.conf
+
+COPY php/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 ENTRYPOINT ["docker-entrypoint.sh"]
 EXPOSE 9000
 
-# Default command
-CMD ["php-fpm"]
+CMD ["php-fpm", "-F"]

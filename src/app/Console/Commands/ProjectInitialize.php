@@ -25,6 +25,12 @@ class ProjectInitialize extends Command
      */
     public function handle()
     {
+        if ($this->laravel->environment('production')) {
+            $this->error('Command project:init is disabled in production because it runs migrate:fresh.');
+
+            return self::FAILURE;
+        }
+
         $this->call('migrate:fresh', [
             '--force' => true,
         ]);
